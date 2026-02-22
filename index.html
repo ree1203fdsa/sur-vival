@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Survival 3D</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Outfit:wght@500;700;900&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div id="app">
+        <!-- Notification Toast -->
+        <div id="toast" class="toast hidden"></div>
+
+        <!-- Background Video / Animation wrapper -->
+        <div class="bg-wrapper">
+            <div class="glow-orb orb-1"></div>
+            <div class="glow-orb orb-2"></div>
+            <div class="glow-orb orb-3"></div>
+        </div>
+
+        <!-- 1. LOGIN SCREEN (Portrait) -->
+        <section id="login-screen" class="screen portrait active">
+            <div class="glass-panel login-panel">
+                <h1 class="logo">SURVIVAL <span class="highlight">3D</span></h1>
+                <p class="subtitle">생존의 법칙을 증명하세요</p>
+
+                <form id="login-form">
+                    <div class="input-group">
+                        <label for="username">아이디</label>
+                        <input type="text" id="username" placeholder="아이디를 입력하세요" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="password">비밀번호</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="password" placeholder="비밀번호를 입력하세요" required>
+                            <button type="button" id="toggle-password" class="btn-icon toggle-pwd-btn">👁️</button>
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="submit" class="btn primary">로그인</button>
+                        <button type="button" id="btn-signup" class="btn secondary">회원가입</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- 1.5 SIGNUP SCREEN (Portrait) -->
+        <section id="signup-screen" class="screen portrait hidden">
+            <div class="glass-panel login-panel">
+                <h1 class="logo" style="font-size: 2.2rem;">회원가입</h1>
+                <p class="subtitle">새로운 생존을 시작하세요</p>
+
+                <form id="signup-form">
+                    <div class="input-group">
+                        <label for="reg-username">아이디</label>
+                        <input type="text" id="reg-username" placeholder="사용할 아이디" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="reg-password">비밀번호</label>
+                        <input type="password" id="reg-password" placeholder="사용할 비밀번호" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="reg-phone">전화번호</label>
+                        <input type="tel" id="reg-phone" placeholder="전화번호를 입력하세요 (예: 010-0000-0000)" required>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="submit" class="btn primary">가입하기</button>
+                        <button type="button" class="btn secondary" onclick="app.showScreen('login-screen')">취소</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- 2. MAIN MENU SCREEN (Landscape) -->
+        <section id="menu-screen" class="screen landscape hidden">
+            <!-- Top Bar -->
+            <header class="top-bar glass-bar">
+                <div class="user-info">
+                    <div class="avatar"></div>
+                    <span id="current-username" class="username">User</span>
+                </div>
+                <div class="resources">
+                    <div class="resource">
+                        <span class="icon">🪙</span>
+                        <span id="coin-amount">0</span>
+                    </div>
+                    <div class="resource">
+                        <span class="icon">💎</span>
+                        <span id="diamond-amount">0</span>
+                    </div>
+                </div>
+                <button id="btn-logout" class="btn-icon">로그아웃</button>
+            </header>
+
+            <div class="menu-container">
+                <h2 class="menu-title">메인 메뉴</h2>
+                <div class="menu-grid">
+                    <button class="menu-card" id="btn-start-game">
+                        <div class="card-icon">⚔️</div>
+                        <h3>게임 시작</h3>
+                        <p>3D 생존 모드에 진입합니다</p>
+                    </button>
+                    <button class="menu-card" id="btn-shop">
+                        <div class="card-icon">🏪</div>
+                        <h3>상점</h3>
+                        <p>아이템과 자원을 구매하세요</p>
+                    </button>
+                    <button class="menu-card" id="btn-support">
+                        <div class="card-icon">✉️</div>
+                        <h3>관리 지원</h3>
+                        <p>관리팀에 지원하세요</p>
+                    </button>
+                    <button class="menu-card" id="btn-mypage">
+                        <div class="card-icon">👤</div>
+                        <h3>내 정보</h3>
+                        <p>내 프로필 및 통계 확인</p>
+                    </button>
+                    <button class="menu-card admin-only hidden" id="btn-admin">
+                        <div class="card-icon">⚙️</div>
+                        <h3>관리자 모드</h3>
+                        <p>시스템 및 유저 관리</p>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2.7 MY PAGE SCREEN -->
+        <section id="mypage-screen" class="screen landscape hidden">
+            <header class="top-bar glass-bar">
+                <button class="btn-back" onclick="app.showScreen('menu-screen')">◀ 뒤로</button>
+                <h2 class="screen-title">내 정보</h2>
+            </header>
+
+            <div class="mypage-container">
+                <div class="profile-card glass-panel">
+                    <div class="profile-header">
+                        <div class="profile-avatar"></div>
+                        <div class="profile-main-info">
+                            <h2 id="my-username">User</h2>
+                            <span id="my-role-badge" class="badge">USER</span>
+                        </div>
+                    </div>
+
+                    <div class="profile-details">
+                        <div class="detail-item">
+                            <span class="label">연락처</span>
+                            <span class="value" id="my-phone">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">가입 상태</span>
+                            <span class="value">활동 중</span>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <span class="stat-icon">🪙</span>
+                            <span class="stat-label">보유 코인</span>
+                            <span class="stat-value" id="my-coins">0</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-icon">💎</span>
+                            <span class="stat-label">보유 다이아</span>
+                            <span class="stat-value" id="my-diamonds">0</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-icon">🪵</span>
+                            <span class="stat-label">수집한 나무</span>
+                            <span class="stat-value" id="my-wood">0</span>
+                        </div>
+                        <div class="stat-box treasure-box">
+                            <span class="stat-icon">📦</span>
+                            <span class="stat-label">보물 상자</span>
+                            <span class="stat-value" id="my-treasures">0</span>
+                            <button class="btn primary open-btn hidden" id="btn-open-treasure"
+                                onclick="app.openTreasure()">열기</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2.5 APPLY SCREEN -->
+        <section id="apply-screen" class="screen portrait hidden">
+            <div class="glass-panel login-panel">
+                <h1 class="logo" style="font-size: 2.2rem;">관리팀 지원</h1>
+                <p class="subtitle">커뮤니티를 위해 힘써주세요</p>
+
+                <form id="apply-form">
+                    <div class="input-group">
+                        <label for="apply-reason">지원 동기 및 각오</label>
+                        <textarea id="apply-reason" placeholder="내용을 입력하세요..." required
+                            style="width: 100%; height: 150px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: 8px; color: white; padding: 10px; font-family: inherit; resize: none;"></textarea>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="submit" class="btn primary">지원서 제출</button>
+                        <button type="button" class="btn secondary" onclick="app.showScreen('menu-screen')">취소</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- 3. SHOP SCREEN -->
+        <section id="shop-screen" class="screen landscape hidden">
+            <header class="top-bar glass-bar">
+                <button class="btn-back" onclick="app.showScreen('menu-screen')">◀ 뒤로</button>
+                <h2 class="screen-title">상점</h2>
+                <div class="resources">
+                    <div class="resource"><span class="icon">🪙</span><span class="shop-coin-amount">0</span></div>
+                    <div class="resource"><span class="icon">💎</span><span class="shop-diamond-amount">0</span></div>
+                </div>
+            </header>
+
+            <div class="shop-container">
+                <div class="shop-grid">
+                    <!-- Item 1 -->
+                    <div class="shop-item">
+                        <div class="item-visual chest-visual">📦</div>
+                        <h4>보물 상자</h4>
+                        <p class="desc">특별한 아이템이 들어있습니다.</p>
+                        <button class="btn buy-btn" onclick="app.buyItem('treasure', 164)">
+                            164 <span class="icon">🪙</span>
+                        </button>
+                    </div>
+                    <!-- Item 2 -->
+                    <div class="shop-item">
+                        <div class="item-visual exchange-visual">🔄</div>
+                        <h4>다이아몬드 교환</h4>
+                        <p class="desc">코인 1개를 다이아몬드 2개로 교환합니다.</p>
+                        <button class="btn buy-btn" onclick="app.exchangeCoins(1)">
+                            교환 (1 🪙 ➔ 2 💎)
+                        </button>
+                    </div>
+                    <!-- Item 3 -->
+                    <div class="shop-item">
+                        <div class="item-visual luck-visual">🍀</div>
+                        <h4>행운 돈상자 (소)</h4>
+                        <p class="desc">행운을 시험해보세요!</p>
+                        <button class="btn buy-btn" onclick="app.buyLuckyBox('small', 100)">
+                            100 <span class="icon">🪙</span>
+                        </button>
+                    </div>
+                    <!-- Item 4 -->
+                    <div class="shop-item">
+                        <div class="item-visual luck-visual gold">🍀</div>
+                        <h4>행운 돈상자 (중)</h4>
+                        <p class="desc">더 큰 행운을 시험해보세요!</p>
+                        <button class="btn buy-btn" onclick="app.buyLuckyBox('medium', 1000)">
+                            1,000 <span class="icon">🪙</span>
+                        </button>
+                    </div>
+                    <!-- Item 5 -->
+                    <div class="shop-item">
+                        <div class="item-visual luck-visual diamond">🍀</div>
+                        <h4>행운 돈상자 (대)</h4>
+                        <p class="desc">엄청난 행운이 기다립니다!</p>
+                        <button class="btn buy-btn" onclick="app.buyLuckyBox('large', 10000)">
+                            10,000 <span class="icon">🪙</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. ADMIN SCREEN -->
+        <section id="admin-screen" class="screen landscape hidden">
+            <header class="top-bar glass-bar">
+                <button class="btn-back" onclick="app.showScreen('menu-screen')">◀ 뒤로</button>
+                <h2 class="screen-title" style="color: var(--accent-red);">🛡️ 관리자 모드</h2>
+                <h2 class="screen-title" style="color: var(--accent-red);">🛡️ 관리자 모드</h2>
+                <div class="resources">
+                    <div class="resource"><span class="icon">🪙</span>무제한</div>
+                    <div class="resource"><span class="icon">💎</span>무제한</div>
+                </div>
+            </header>
+
+            <div class="admin-container">
+
+                <div class="admin-panel glass-panel application-management">
+                    <h3>관리 지원서 목록</h3>
+                    <div class="application-list-header">
+                        <span>아이디</span>
+                        <span>지원 내용</span>
+                        <span>상태</span>
+                        <span>액션</span>
+                    </div>
+                    <div id="admin-apply-list" class="user-list-body">
+                        <!-- Application rows injected by JS -->
+                    </div>
+                </div>
+
+                <div class="admin-panel glass-panel user-management">
+                    <h3>유저 계정 관리</h3>
+                    <div class="user-list-header">
+                        <span>아이디</span>
+                        <span>전화번호</span>
+                        <span>코인</span>
+                        <span>다이아몬드</span>
+                        <span>권한</span>
+                        <span>액션</span>
+                    </div>
+                    <div id="admin-user-list" class="user-list-body">
+                        <!-- User rows injected by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. GAME SCREEN (3D Container) -->
+        <section id="game-screen" class="screen landscape hidden">
+            <!-- Three.js Canvas will be appended here -->
+            <div id="game-ui">
+                <div class="crosshair">+</div>
+                <div class="game-hud">
+                    <button class="btn-back glass-btn" onclick="app.exitGame()">◀ 메뉴로 돌아가기</button>
+                    <div class="health-bar-container">
+                        <div class="health-bar"></div>
+                    </div>
+                </div>
+
+                <div class="inventory-hud">
+                    <h3>인벤토리</h3>
+                    <div class="inventory-slots">
+                        <div class="inv-slot">
+                            <span class="inv-icon">🪵</span>
+                            <span class="inv-count" id="inv-wood-count">0</span>
+                        </div>
+                        <!-- Empty slots for visual -->
+                        <div class="inv-slot"></div>
+                        <div class="inv-slot"></div>
+                        <div class="inv-slot"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. PASSWORD CHANGE MODAL (Overlay) -->
+        <div id="pw-modal" class="modal-overlay hidden">
+            <div class="glass-panel modal-content">
+                <h3>비밀번호 변경</h3>
+                <p id="pw-modal-target-user" style="color: var(--text-muted); margin-bottom: 1.5rem;">유저: test</p>
+                <div class="input-group">
+                    <label for="new-pw-input">새 비밀번호</label>
+                    <input type="text" id="new-pw-input" placeholder="새 비밀번호 입력">
+                </div>
+                <div class="btn-group-row">
+                    <button class="btn primary" id="btn-confirm-pw">변경하기</button>
+                    <button class="btn secondary" onclick="app.closePwModal()">취소</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js for 3D Game Mode -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
